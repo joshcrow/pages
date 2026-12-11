@@ -1,0 +1,860 @@
+<title>Appetizer Grocery List</title>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; script-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<style id="josh-design">
+/* josh.css: Josh's design system, v1 (Nov 2026).
+   One file: tokens, base, components. No external requests.
+   Rules and usage: README.md beside this file. */
+
+/* @tokens: mirrored in the Design System artifact's tokens.json. Change values there and here together. */
+:root {
+  color-scheme: light;
+
+  /* Accent. The one color that means "you can tap this". Change --tint to retheme. */
+  --tint: #0060c0;            /* text, icons, links, selected state */
+  --tint-fill: #0060c0;       /* filled button background */
+  --on-tint: #ffffff;         /* text on --tint-fill */
+  --tint-soft: rgba(0, 96, 192, 0.1); /* tinted button, selected tab */
+
+  /* Text */
+  --label: #000000;
+  --label-2: #636366;         /* secondary text: 6:1 on white, 5.4:1 on --bg-grouped */
+  --label-3: #838388;         /* chevrons, disabled, placeholders: 3:1, never body text */
+
+  /* Surfaces, in elevation order */
+  --bg: #ffffff;              /* reading pages */
+  --bg-grouped: #f2f2f7;      /* list and tool pages */
+  --surface: #ffffff;         /* groups on --bg-grouped */
+  --surface-2: #f2f2f7;       /* inside a group: code blocks, wells */
+  --separator: #c6c6c8;
+  --fill: rgba(120, 120, 128, 0.2);   /* toggle off track */
+  --fill-2: rgba(118, 118, 128, 0.12); /* fields, segmented track, inline code */
+  --thumb: #ffffff;           /* toggle knob, selected segment */
+
+  /* State only. Never decoration, never the accent. */
+  --green: #1f7a35;
+  --orange: #b54700;
+  --red: #c4001a;
+
+  /* Glass: floating chrome only (tab bar, sheet) */
+  --glass: rgba(250, 250, 252, 0.72);
+  --glass-solid: #f7f7f9;     /* used when blur is unavailable or transparency is reduced */
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-blur: 24px;
+  --glass-saturate: 180%;
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
+  --scrim: rgba(0, 0, 0, 0.25);
+
+  /* Space: 4-pt scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Radius: concentric. Inner = outer - padding. */
+  --radius-1: 10px;           /* fields, images, inline wells */
+  --radius-2: 20px;           /* groups, tables, callouts */
+  --radius-3: 34px;           /* sheets */
+  --radius-full: 999px;       /* buttons, segmented, toggle, tab bar */
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --tint: #3d9bff;
+    --tint-fill: #0a6fe0;
+    --on-tint: #ffffff;
+    --tint-soft: rgba(61, 155, 255, 0.16);
+    --label: #ffffff;
+    --label-2: #a1a1a8;
+    --label-3: #7c7c82;
+    --bg: #000000;
+    --bg-grouped: #000000;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --separator: #38383a;
+    --fill: rgba(120, 120, 128, 0.36);
+    --fill-2: rgba(118, 118, 128, 0.24);
+    --thumb: #5c5c61;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --red: #ff5c52;
+    --glass: rgba(36, 36, 40, 0.66);
+    --glass-solid: #222225;
+    --glass-edge: rgba(255, 255, 255, 0.14);
+    --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+    --scrim: rgba(0, 0, 0, 0.5);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --tint: #3d9bff;
+  --tint-fill: #0a6fe0;
+  --on-tint: #ffffff;
+  --tint-soft: rgba(61, 155, 255, 0.16);
+  --label: #ffffff;
+  --label-2: #a1a1a8;
+  --label-3: #7c7c82;
+  --bg: #000000;
+  --bg-grouped: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --separator: #38383a;
+  --fill: rgba(120, 120, 128, 0.36);
+  --fill-2: rgba(118, 118, 128, 0.24);
+  --thumb: #5c5c61;
+  --green: #30d158;
+  --orange: #ff9f0a;
+  --red: #ff5c52;
+  --glass: rgba(36, 36, 40, 0.66);
+  --glass-solid: #222225;
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --scrim: rgba(0, 0, 0, 0.5);
+}
+/* @end-tokens */
+
+/* Type: iOS text styles. 1rem = Body (17px, or the reader's Dynamic Type size on iPhone).
+   Tracking is left to the system font: SF applies its own optical tracking. */
+:root {
+  --text-large-title: 2rem;        /* 34/41 */
+  --text-title-1: 1.6471rem;       /* 28/34 */
+  --text-title-2: 1.2941rem;       /* 22/28 */
+  --text-title-3: 1.1765rem;       /* 20/25 */
+  --text-body: 1rem;               /* 17/22, Headline is the same size at 600 */
+  --text-callout: 0.9412rem;       /* 16/21 */
+  --text-subheadline: 0.8824rem;   /* 15/20 */
+  --text-footnote: 0.7647rem;      /* 13/18 */
+  --text-caption: 0.7059rem;       /* 12/16 */
+
+  /* Motion: only to explain a change of state */
+  --dur-1: 160ms;                  /* press, toggle, select */
+  --dur-2: 320ms;                  /* sheet, expand, reorder */
+  --ease: cubic-bezier(0.32, 0.72, 0, 1); /* fast out, soft landing, like a damped spring */
+
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- Base ---------- */
+html {
+  font-size: 106.25%;              /* 17px at the browser default, scales with the reader's setting */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html { font: -apple-system-body; } /* iPhone/iPad: follow Dynamic Type */
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  padding-left: var(--gutter-l);
+  padding-right: var(--gutter-r);
+  background: var(--bg);
+  color: var(--label);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.294;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+body.grouped { background: var(--bg-grouped); }
+body { --page-bg: var(--bg); }
+body.grouped { --page-bg: var(--bg-grouped); }
+img, video, svg, canvas { max-width: 100%; height: auto; }
+h1, h2, h3, h4, p, ul, ol, dl, figure { margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+a { color: var(--tint); }
+:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+::selection { background: var(--tint-soft); }
+.num, td.num, th.num { font-variant-numeric: tabular-nums; }
+.mono, code, kbd, pre { font-family: var(--font-mono); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Type classes (iOS text styles) */
+.large-title { font-size: var(--text-large-title); line-height: 1.206; font-weight: 700; }
+.title-1     { font-size: var(--text-title-1); line-height: 1.214; font-weight: 700; }
+.title-2     { font-size: var(--text-title-2); line-height: 1.273; font-weight: 700; }
+.title-3     { font-size: var(--text-title-3); line-height: 1.25; font-weight: 600; }
+.headline    { font-size: var(--text-body); line-height: 1.294; font-weight: 600; }
+.body        { font-size: var(--text-body); line-height: 1.294; font-weight: 400; }
+.callout     { font-size: var(--text-callout); line-height: 1.3125; }
+.subheadline { font-size: var(--text-subheadline); line-height: 1.333; }
+.footnote    { font-size: var(--text-footnote); line-height: 1.385; }
+.caption     { font-size: var(--text-caption); line-height: 1.333; }
+.secondary   { color: var(--label-2); }
+
+/* ---------- Layout ---------- */
+.page {
+  max-width: 680px;
+  margin-inline: auto;
+  padding-top: max(var(--space-4), env(safe-area-inset-top, 0px));
+  padding-bottom: calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
+}
+.page.wide { max-width: 1040px; }
+.page.narrow { max-width: 560px; }
+body:has(.tabbar) .page { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+.stack > * + * { margin-top: var(--space-8); }
+.stack.tight > * + * { margin-top: var(--space-4); }
+.stack > .header + * { margin-top: var(--space-4); }
+.media { display: block; width: 100%; height: auto; border-radius: var(--radius-2); background: var(--surface-2); }
+
+/* ---------- Page header ---------- */
+.header { padding: var(--space-6) 0 var(--space-4); }
+.header h1 { font-size: var(--text-large-title); line-height: 1.206; font-weight: 700; }
+.header p { margin-top: var(--space-1); color: var(--label-2); font-size: var(--text-subheadline); line-height: 1.333; }
+.header-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
+
+/* ---------- Grouped inset list ---------- */
+.group > h2 {
+  padding: 0 var(--space-4) var(--space-2);
+  font-size: var(--text-body); line-height: 1.294; font-weight: 600;
+}
+.group > .group-note {
+  padding: var(--space-2) var(--space-4) 0;
+  color: var(--label-2); font-size: var(--text-footnote); line-height: 1.385;
+}
+.list {
+  list-style: none; margin: 0; padding: 0;
+  background: var(--surface);
+  border-radius: var(--radius-2);
+  overflow: hidden;
+}
+body:not(.grouped) .list { background: var(--surface-2); }
+.row {
+  position: relative;
+  display: flex; align-items: center; gap: var(--space-3);
+  min-height: 44px;
+  padding: 11px var(--space-4);
+  color: var(--label); text-decoration: none;
+}
+.row + .row::before, .list > li + li > .row::before {
+  content: ""; position: absolute; top: 0; right: 0; left: var(--space-4);
+  height: 1px; background: var(--separator);
+}
+@media (min-resolution: 2dppx) {
+  .row + .row::before, .list > li + li > .row::before { height: 0.5px; }
+}
+.row-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.row-title { font-size: var(--text-body); line-height: 1.294; }
+.row-sub { color: var(--label-2); font-size: var(--text-subheadline); line-height: 1.333; }
+.row-value {
+  flex: 0 1 auto; color: var(--label-2); text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.row-actions { flex: none; display: flex; gap: var(--space-2); }
+a.row::after, .row.chevron::after {
+  content: ""; flex: none;
+  width: 8px; height: 8px; margin: 0 2px 0 -2px;
+  border-top: 2px solid var(--label-3); border-right: 2px solid var(--label-3);
+  transform: rotate(45deg);
+}
+a.row { transition: background-color var(--dur-1) var(--ease); }
+a.row:active { background: var(--fill-2); }
+@media (hover: hover) { a.row:hover { background: var(--fill-2); } }
+.row > .toggle { margin-left: auto; }
+.row.done .row-title { color: var(--label-2); }
+.row.stacked { flex-direction: column; align-items: stretch; gap: var(--space-3); padding-block: var(--space-4); } /* a field or block of content inside a group */
+
+/* Check: finish an item (Reminders). <input type="checkbox" class="check" aria-label="Done: …"> first in a .row; pair with an Undo in place. */
+.check {
+  appearance: none; -webkit-appearance: none; flex: none;
+  position: relative; width: 24px; height: 24px; margin: -1px 0 0;
+  border: 1.5px solid var(--label-3); border-radius: 50%;
+  background: transparent; cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.check::before {
+  content: ""; position: absolute; left: 7px; top: 3px; width: 6px; height: 11px;
+  border: solid var(--on-tint); border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0); transition: transform var(--dur-1) var(--ease);
+}
+.check:checked { background: var(--tint-fill); border-color: var(--tint-fill); }
+.check:checked::before { transform: rotate(45deg) scale(1); }
+.check:disabled { opacity: 0.4; cursor: default; }
+.check::after { content: ""; position: absolute; inset: -11px -12px; } /* 44-pt hit area */
+.row:has(> .check) { align-items: flex-start; }
+.row > .check { z-index: 1; }
+.list > li + li > .row:has(> .check)::before, .row + .row:has(> .check)::before { left: calc(var(--space-4) + 24px + var(--space-3)); }
+
+/* Row that opens in place: <button class="row-text" aria-expanded="false" aria-controls="x"> inside a .row, then <div class="row-more" id="x" hidden>
+   right after the row. The whole row is the target. Add .disclosure to the row for a chevron: on a fold ("3 more", "Waiting on others"),
+   not on every item of a list whose rows all open. */
+button.row-text {
+  appearance: none; border: 0; margin: 0; padding: 0; background: none;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+button.row-text::before { content: ""; position: absolute; inset: 0; }
+.row:has(> button.row-text) { transition: background-color var(--dur-1) var(--ease); }
+.row:has(> button.row-text:active) { background: var(--fill-2); }
+.row.disclosure::after {
+  content: ""; flex: none; align-self: center;
+  width: 8px; height: 8px; margin: -4px 2px 0 -2px;
+  border-top: 2px solid var(--label-3); border-right: 2px solid var(--label-3);
+  transform: rotate(135deg); transition: transform var(--dur-2) var(--ease);
+}
+.row.disclosure:has(> [aria-expanded="true"])::after { transform: rotate(-45deg); margin-top: 4px; }
+.row-more {
+  padding: 0 var(--space-4) var(--space-4) var(--space-4);
+  color: var(--label-2); font-size: var(--text-subheadline); line-height: 1.333;
+}
+.row:has(> .check) + .row-more { padding-left: calc(var(--space-4) + 24px + var(--space-3)); }
+.row-more > * + * { margin-top: var(--space-3); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 44px; padding: 0 var(--space-5);
+  border: 0; border-radius: var(--radius-full);
+  background: var(--tint-soft); color: var(--tint);
+  font-size: var(--text-body); line-height: 1.294; font-weight: 600;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: opacity var(--dur-1) var(--ease), transform var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+  touch-action: manipulation;
+}
+.btn.filled { background: var(--tint-fill); color: var(--on-tint); }
+.btn.plain { background: transparent; padding: 0 var(--space-3); }
+.btn.destructive { color: var(--red); }
+.btn.destructive:not(.plain) { background: color-mix(in srgb, var(--red) 10%, transparent); }
+.btn.filled.destructive { background: var(--red); color: var(--bg); } /* white on red in light, black on red in dark: both pass AA */
+.btn.sm { min-height: 32px; padding: 0 var(--space-4); font-size: var(--text-subheadline); }
+.btn.sm.plain { padding: 0 var(--space-2); }
+.btn.sm::after { content: ""; position: absolute; inset: -6px -2px; } /* 44-pt hit area */
+.btn.lg { min-height: 50px; padding: 0 var(--space-6); }
+.btn.block { display: flex; width: 100%; }
+.btn:active { opacity: 0.7; transform: scale(0.98); }
+@media (hover: hover) { .btn:not(:disabled):hover { filter: brightness(1.08); } }
+.btn:disabled, .btn[aria-disabled="true"] {
+  background: var(--fill-2); color: var(--label-3); cursor: default; transform: none; opacity: 1;
+}
+.btn.plain:disabled { background: transparent; }
+.btn[aria-busy="true"] { color: transparent; pointer-events: none; }
+.btn[aria-busy="true"]::before {
+  content: ""; position: absolute; width: 18px; height: 18px;
+  border: 2px solid currentColor; border-radius: 50%;
+  border-color: var(--on-tint) var(--on-tint) transparent transparent;
+  animation: j-spin 0.8s linear infinite;
+}
+.btn:not(.filled)[aria-busy="true"]::before { border-color: var(--tint) var(--tint) transparent transparent; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+
+/* ---------- Text field ---------- */
+.field { display: block; }
+.field > .field-label {
+  display: block; margin: 0 0 var(--space-2) var(--space-1);
+  color: var(--label-2); font-size: var(--text-subheadline); line-height: 1.333;
+}
+.input {
+  display: block; width: 100%;
+  min-height: 44px; padding: 11px 14px;
+  border: 0; border-radius: var(--radius-1);
+  background: var(--fill-2); color: var(--label);
+  font-size: max(16px, var(--text-body)); line-height: 1.294; /* 16px+ stops iOS zoom on focus */
+  outline: none; appearance: none; -webkit-appearance: none;
+  transition: box-shadow var(--dur-1) var(--ease);
+}
+textarea.input { min-height: 96px; resize: vertical; }
+.input::placeholder { color: var(--label-2); opacity: 1; }
+.input:focus { box-shadow: 0 0 0 2px var(--tint); }
+.input[aria-invalid="true"] { box-shadow: 0 0 0 2px var(--red); }
+.input:disabled { color: var(--label-3); }
+.field-msg { margin: var(--space-2) var(--space-1) 0; font-size: var(--text-footnote); line-height: 1.385; color: var(--label-2); }
+.field-msg.error { color: var(--red); }
+.field-msg:empty { margin: 0; }
+
+/* One-time code: one input, paste-friendly, auto-submits when complete */
+.input.code {
+  padding: 10px 0 10px 0.45em;
+  font-family: var(--font-mono);
+  font-size: var(--text-title-1); line-height: 1.214; font-weight: 600;
+  letter-spacing: 0.45em; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.input.code::placeholder { color: var(--label-2); font-family: var(--font-sans); font-size: var(--text-body); font-weight: 400; letter-spacing: normal; }
+
+/* ---------- Segmented control ---------- */
+.seg {
+  display: flex; padding: 0; border: 0; margin: 0; min-width: 0;
+  background: var(--fill-2); border-radius: var(--radius-full);
+}
+.seg label { flex: 1 1 0; display: flex; min-width: 0; min-height: 44px; padding: 3px; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 0 var(--space-3); border-radius: var(--radius-full);
+  font-size: var(--text-subheadline); line-height: 1.333; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.seg input:checked + span {
+  background: var(--thumb); font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+.seg input:focus-visible + span { outline: 2px solid var(--tint); outline-offset: -2px; }
+
+/* ---------- Toggle ---------- */
+.toggle {
+  appearance: none; -webkit-appearance: none; flex: none;
+  position: relative; width: 51px; height: 31px; margin: 0;
+  border-radius: var(--radius-full); background: var(--fill);
+  cursor: pointer; transition: background-color var(--dur-1) var(--ease);
+}
+.toggle::before {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: 27px; height: 27px; border-radius: 50%;
+  background: #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  transition: transform var(--dur-2) var(--ease);
+}
+.toggle:checked { background: var(--tint-fill); }
+.toggle:checked::before { transform: translateX(20px); }
+.toggle:disabled { opacity: 0.4; cursor: default; }
+.toggle::after { content: ""; position: absolute; inset: -7px -2px; } /* 44-pt hit area */
+
+/* ---------- Glass ---------- */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--shadow-float), inset 0 0 0 0.5px var(--glass-edge), inset 0 1px 0 var(--glass-edge);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .tabbar, .sheet { background: var(--glass-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .tabbar, .sheet { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---------- Tab bar (glass, max four tabs) ---------- */
+.tabbar {
+  position: fixed; z-index: 10;
+  left: var(--gutter-l); right: var(--gutter-r);
+  bottom: max(var(--space-3), env(safe-area-inset-bottom, 0px));
+  max-width: 420px; margin: 0 auto;
+  display: flex; gap: 2px; padding: 4px;
+  border-radius: var(--radius-full);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--shadow-float), inset 0 0 0 0.5px var(--glass-edge), inset 0 1px 0 var(--glass-edge);
+}
+.tabbar a, .tabbar button {
+  flex: 1 1 0; min-width: 0; min-height: 48px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 var(--space-2); border: 0; border-radius: var(--radius-full);
+  background: transparent; color: var(--label);
+  font-size: var(--text-subheadline); line-height: 1.333; font-weight: 500;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.tabbar [aria-current="page"], .tabbar [aria-selected="true"] {
+  background: var(--tint-soft); color: var(--tint); font-weight: 600;
+}
+/* Scroll edge: below and behind the bar the page fades to its own background, so no text reads between
+   the bar and the screen edge or the browser's toolbar (iOS Safari's bottom bar, home-screen apps).
+   It reaches 120 px past the viewport to cover Safari's floating toolbar and the rubber-band. */
+body:has(.tabbar)::after {
+  content: ""; position: fixed; z-index: 9; left: 0; right: 0; bottom: -120px;
+  height: calc(120px + max(var(--space-3), env(safe-area-inset-bottom, 0px)) + 56px + var(--space-6));
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--page-bg) 0%, transparent), var(--page-bg) var(--space-6));
+  pointer-events: none;
+}
+
+/* ---------- Sheet (glass) ---------- */
+.sheet {
+  position: fixed; inset: auto 0 0 0;
+  width: 100%; max-width: 560px; max-height: 88dvh;
+  margin: 0 auto; padding: var(--space-4) var(--space-5) max(var(--space-6), env(safe-area-inset-bottom, 0px));
+  border: 0; border-radius: var(--radius-3) var(--radius-3) 0 0;
+  color: var(--label); overflow: auto;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--shadow-float), inset 0 1px 0 var(--glass-edge);
+}
+.sheet[open] { animation: j-sheet-in var(--dur-2) var(--ease); }
+.sheet::backdrop { background: var(--scrim); }
+.sheet-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-2); min-height: 44px; margin: 0 calc(-1 * var(--space-2)) var(--space-3); }
+.sheet-bar > :first-child { justify-self: start; }
+.sheet-bar > :last-child:not(:first-child):not(h2) { justify-self: end; }
+.sheet > .btn, .sheet > .actions { margin-top: var(--space-6); }
+.sheet-bar h2 { font-size: var(--text-body); line-height: 1.294; font-weight: 600; }
+@media (min-width: 700px) {
+  .sheet { inset: 0; margin: auto; height: fit-content; border-radius: var(--radius-3); padding-bottom: var(--space-6); }
+}
+
+/* ---------- Status line and banner ---------- */
+.status {
+  display: flex; align-items: baseline; gap: var(--space-2);
+  color: var(--label-2); font-size: var(--text-subheadline); line-height: 1.333;
+}
+.status::before {
+  content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--label-3); transform: translateY(-1px);
+}
+.status.ok::before { background: var(--green); }
+.status.warn::before { background: var(--orange); }
+.status.error::before { background: var(--red); }
+.status.busy::before {
+  background: none; border: 2px solid var(--label-3); border-right-color: transparent;
+  width: 10px; height: 10px; animation: j-spin 0.8s linear infinite;
+}
+.banner {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4); min-height: 44px;
+  background: var(--surface); border-radius: var(--radius-2);
+}
+body:not(.grouped) .banner { background: var(--surface-2); }
+.banner .status { flex: 1; color: var(--label); font-size: var(--text-body); line-height: 1.294; }
+
+/* ---------- Data table ---------- */
+.table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.grouped .table-wrap { background: var(--surface); border-radius: var(--radius-2); padding: 0 var(--space-4); }
+.table { width: 100%; border-collapse: collapse; font-size: var(--text-subheadline); line-height: 1.333; }
+.table th, .table td { padding: 10px var(--space-3) 10px 0; text-align: left; vertical-align: top; }
+.table th:last-child, .table td:last-child { padding-right: 0; }
+.table th {
+  color: var(--label-2); font-size: var(--text-footnote); line-height: 1.385; font-weight: 600;
+  border-bottom: 1px solid var(--separator); white-space: nowrap;
+}
+.table td { border-bottom: 0.5px solid var(--separator); }
+.table tr:last-child td { border-bottom: 0; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table td:first-child { font-weight: 500; }
+@media (max-width: 559px) {
+  .table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table.stack tr { display: block; padding: 10px 0; border-bottom: 0.5px solid var(--separator); }
+  .table.stack tr:last-child { border-bottom: 0; }
+  .table.stack td { display: flex; justify-content: space-between; gap: var(--space-4); padding: 2px 0; border: 0; text-align: right; }
+  .table.stack td::before { content: attr(data-label); color: var(--label-2); text-align: left; font-weight: 400; }
+  .table.stack td:first-child { display: block; text-align: left; padding-bottom: 4px; }
+  .table.stack td:first-child::before { content: none; }
+  .table.stack .num { text-align: right; }
+}
+
+/* ---------- Reading layout ---------- */
+.prose { max-width: 34em; font-size: var(--text-body); line-height: 1.53; }
+.prose > * + * { margin-top: var(--space-4); }
+.prose h2 { margin-top: var(--space-12); font-size: var(--text-title-2); line-height: 1.273; font-weight: 700; }
+.prose h3 { margin-top: var(--space-8); font-size: var(--text-title-3); line-height: 1.25; font-weight: 600; }
+.prose h2 + *, .prose h3 + * { margin-top: var(--space-3); }
+.prose .lead { font-size: var(--text-title-3); line-height: 1.4; }
+.prose ul, .prose ol { padding-left: 1.25em; }
+.prose li + li { margin-top: var(--space-2); }
+.prose li::marker { color: var(--label-2); }
+.prose a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.prose code { font-size: 0.88em; padding: 0.08em 0.32em; border-radius: 6px; background: var(--fill-2); }
+.prose pre { overflow-x: auto; padding: var(--space-4); border-radius: var(--radius-1); background: var(--surface-2); font-size: var(--text-footnote); line-height: 1.5; }
+.prose pre code { padding: 0; background: none; font-size: inherit; }
+.prose hr { border: 0; height: 1px; background: var(--separator); margin: var(--space-8) 0; }
+.prose .table-wrap { max-width: none; }
+.prose figure img { border-radius: var(--radius-1); }
+.prose figcaption { margin-top: var(--space-2); color: var(--label-2); font-size: var(--text-footnote); line-height: 1.385; }
+.sources { color: var(--label-2); font-size: var(--text-footnote); line-height: 1.385; }
+.sources li + li { margin-top: var(--space-1); }
+
+/* ---------- Callout (sparingly: one per page) ---------- */
+.callout {
+  padding: var(--space-4); border-radius: var(--radius-2);
+  background: var(--tint-soft); color: var(--label);
+  font-size: var(--text-body); line-height: 1.4;
+}
+.callout > * + * { margin-top: var(--space-2); }
+
+/* ---------- Empty state ---------- */
+.empty {
+  padding: var(--space-12) var(--space-4); text-align: center;
+  color: var(--label-2); font-size: var(--text-subheadline); line-height: 1.333;
+}
+
+/* ---------- Progress ---------- */
+.progress {
+  display: block; width: 100%; height: 4px;
+  appearance: none; -webkit-appearance: none; border: 0;
+  border-radius: var(--radius-full); overflow: hidden;
+  background: var(--fill); color: var(--tint);
+}
+.progress::-webkit-progress-bar { background: var(--fill); border-radius: var(--radius-full); }
+.progress::-webkit-progress-value { background: var(--tint); border-radius: var(--radius-full); transition: width var(--dur-2) var(--ease); }
+.progress::-moz-progress-bar { background: var(--tint); border-radius: var(--radius-full); }
+.progress:indeterminate {
+  background: linear-gradient(90deg, transparent 0 30%, var(--tint) 30% 60%, transparent 60%) var(--fill);
+  background-size: 250% 100%; animation: j-indeterminate 1.4s linear infinite;
+}
+.progress:indeterminate::-webkit-progress-bar { background: transparent; }
+.spinner {
+  display: inline-block; width: 18px; height: 18px; flex: none;
+  border: 2px solid var(--label-3); border-right-color: transparent; border-radius: 50%;
+  animation: j-spin 0.8s linear infinite;
+}
+
+/* ---------- Motion ---------- */
+@keyframes j-spin { to { transform: rotate(360deg); } }
+@keyframes j-sheet-in { from { transform: translateY(24px); opacity: 0; } }
+@keyframes j-indeterminate { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+  .btn:active { transform: none; }
+  .spinner, .status.busy::before, .btn[aria-busy="true"]::before { animation: j-spin 2.4s linear infinite !important; }
+}
+
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appetizer Grocery List</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --card: #f8f9fa;
+    --text: #1a1a1a;
+    --muted: #666666;
+    --border: #e5e7eb;
+    --primary: #10b981;
+    --check-bg: #10b981;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2e2e2e;
+      --primary: #34d399;
+      --check-bg: #059669;
+    }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px 16px 60px;
+    line-height: 1.4;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+  .reset {
+    background: none;
+    border: none;
+    color: #ef4444;
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 4px 0;
+    text-decoration: underline;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0 0 16px 0;
+  }
+  .progress {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  h2 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+    margin: 24px 0 8px 4px;
+    font-weight: 700;
+  }
+  .group {
+    background: var(--card);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.1s ease;
+  }
+  .item:last-child {
+    border-bottom: none;
+  }
+  .item:active {
+    background: rgba(0,0,0,0.03);
+  }
+  .box {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    box-sizing: border-box;
+    background: transparent;
+  }
+  .item.done .box {
+    background: var(--check-bg);
+    border-color: var(--check-bg);
+  }
+  .item.done .box::after {
+    content: "";
+    width: 5px;
+    height: 9px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-bottom: 2px;
+  }
+  .txt {
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+  .note {
+    display: block;
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 2px;
+  }
+  .item.done .txt {
+    text-decoration: line-through;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>Appetizer Grocery List</h1>
+    <button class="reset" id="reset">Reset</button>
+  </div>
+  <p class="sub">Party size: ~10–12 guests</p>
+  <div class="progress" id="progress">0 checked</div>
+
+  <h2>Beer, Wine &amp; Mixers</h2>
+  <div class="group">
+    <div class="item"><span class="box"></span><span class="txt">Beer (12-pack lager/pilsner + 6-pack IPA)<span class="note">Covers light and craft drinkers</span></span></div>
+    <div class="item"><span class="box"></span><span class="txt">Red wine (2 bottles)<span class="note">Pinot Noir or Cabernet</span></span></div>
+    <div class="item"><span class="box"></span><span class="txt">White wine (2 bottles)<span class="note">Sauvignon Blanc or Pinot Grigio</span></span></div>
+    <div class="item"><span class="box"></span><span class="txt">Prosecco or cava (1 bottle)<span class="note">Great with apps &amp; spritzes</span></span></div>
+    <div class="item"><span class="box"></span><span class="txt">Club soda / sparkling water (2L)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Tonic water (2L)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Ginger beer or ginger ale (1 pack)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Cranberry juice (1 bottle)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Limes &amp; lemons (1 bag each)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Ice (2 bags)</span></div>
+  </div>
+
+  <h2>Thai-Style Fresh Spring Rolls</h2>
+  <div class="group">
+    <div class="item"><span class="box"></span><span class="txt">Rice paper wrappers (1 pack, 8.5")<span class="note">Makes ~20–25 rolls</span></span></div>
+    <div class="item"><span class="box"></span><span class="txt">Rice vermicelli noodles (1 pack)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Shrimp (1.5 lbs, peeled &amp; deveined)<span class="note">Or extra-firm tofu for veggie option</span></span></div>
+    <div class="item"><span class="box"></span><span class="txt">English cucumbers (2)<span class="note">Cut into thin matchsticks</span></span></div>
+    <div class="item"><span class="box"></span><span class="txt">Carrots (1 bag / matchstick carrots)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Bean sprouts (1 bag)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Butterhead or bibb lettuce (1 head)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Fresh mint (1 pack)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Fresh cilantro (1 bunch)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Fresh Thai basil (1 bunch)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Sweet chili dipping sauce (1 bottle)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Peanut sauce (1 bottle or creamy peanut butter + hoisin)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Roasted peanuts (small bag, crushed for topping)</span></div>
+  </div>
+
+  <h2>Charcuterie Board</h2>
+  <div class="group">
+    <div class="item"><span class="box"></span><span class="txt">Cured meats: Prosciutto (4–6 oz)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Cured meats: Salami / Genoa / Soppressata (6–8 oz)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Soft cheese: Brie or Camembert (1 wheel)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Hard cheese: Aged white cheddar or Gouda (8 oz)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Fun cheese: Herbed goat cheese or Manchego (4–6 oz)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Artisan crackers (2 mixed varieties)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Fresh baguette (1–2)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Castelvetrano or mixed pitted olives (1 jar)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Cornichons / mini pickles (1 jar)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Red seedless grapes (1–2 lbs)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Dried figs or apricots (1 pack)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Marcona almonds or candied pecans (1 bag)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Fig jam or hot honey (1 jar)</span></div>
+  </div>
+
+  <h2>Pigs in a Blanket</h2>
+  <div class="group">
+    <div class="item"><span class="box"></span><span class="txt">Cocktail sausages / Lit'l Smokies (2 packs, ~28 oz)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Crescent roll dough or puff pastry (2 tubes/sheets)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Eggs (1 small carton, for egg wash)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Everything bagel seasoning or coarse sea salt</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Whole grain or spicy brown mustard (1 jar)</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Honey mustard (1 bottle)</span></div>
+  </div>
+
+  <h2>Pantry / Double-Check</h2>
+  <div class="group">
+    <div class="item"><span class="box"></span><span class="txt">Soy sauce &amp; sesame oil</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Honey &amp; dijon mustard</span></div>
+    <div class="item"><span class="box"></span><span class="txt">Parchment paper &amp; toothpicks</span></div>
+  </div>
+
+  <script>
+    var KEY = 'appetizer_grocery_list_v2';
+    function save() {
+      var done = [];
+      document.querySelectorAll('.item').forEach(function(el, idx) {
+        if (el.classList.contains('done')) done.push(idx);
+      });
+      localStorage.setItem(KEY, JSON.stringify(done));
+      var total = document.querySelectorAll('.item').length;
+      document.getElementById('progress').textContent = done.length + ' of ' + total + ' checked';
+    }
+    document.querySelectorAll('.item').forEach(function(el, idx) {
+      el.addEventListener('click', function() {
+        el.classList.toggle('done');
+        save();
+      });
+      var saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (saved.indexOf(idx) > -1) el.classList.add('done');
+    });
+    document.getElementById('reset').addEventListener('click', function() {
+      document.querySelectorAll('.item.done').forEach(function(el) {
+        el.classList.remove('done');
+      });
+      save();
+    });
+    save();
+  </script>
+</body>
+</html>
